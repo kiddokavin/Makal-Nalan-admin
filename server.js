@@ -12,7 +12,7 @@ const PORTAL_API_URL = process.env.PORTAL_API_URL || 'http://localhost:3000';
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(__dirname));
 
 // Configuration endpoint to pass the backend API URL dynamically to the front-end JS
 app.get('/config', (req, res) => {
@@ -21,7 +21,7 @@ app.get('/config', (req, res) => {
 
 // Fallback to index.html for single page routing compatibility
 app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+    res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 app.listen(PORT, () => {
