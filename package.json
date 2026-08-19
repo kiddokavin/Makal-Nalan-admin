@@ -1,0 +1,17 @@
+{
+  "name": "makkal-nalan-admin",
+  "version": "1.0.0",
+  "description": "Administrative Dashboard Server for Makkal Nalan Grievance Portal",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  },
+  "author": "26 TVK IT WING",
+  "license": "ISC"
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ta-IN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Makkal Nalan Admin | மக்கள் நலன் நிர்வாகம்</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Mukta+Malar:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+
+    <!-- LOGIN SCREEN OVERLAY -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-card">
+            <div class="login-logo">TVK</div>
+            <h2>நிர்வாக உள்நுழைவு</h2>
+            <h3>IT WING ADMIN CONTROL LOGIN</h3>
+            <p id="loginInstructions">Enter your username and password to access the grievance database.</p>
+            
+            <form id="loginForm" onsubmit="handleAuthSubmit(event)">
+                <!-- Username (Admin Email) -->
+                <div class="form-group">
+                    <label for="adminUsername">நிர்வாக மின்னஞ்சல் / Admin Email</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="adminUsername" value="26tvkitwing@gmail.com" required>
+                    </div>
+                </div>
+
+                <!-- Password (Password Mode) -->
+                <div class="form-group" id="passwordGroup">
+                    <label for="adminPassword">அனுமதி கடவுச்சொல் / Password</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="adminPassword" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <!-- OTP (OTP Mode) -->
+                <div class="form-group hidden" id="otpGroup">
+                    <label for="adminOtp">ஒற்றை முறை கடவுச்சொல் / 6-Digit OTP</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-key input-icon"></i>
+                        <input type="text" id="adminOtp" placeholder="123456" maxlength="6" pattern="\d{6}">
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button type="submit" class="btn-primary full-width" id="authSubmitBtn">
+                    உள்நுழைய / Login <i class="fas fa-sign-in-alt"></i>
+                </button>
+
+                <!-- Auth Mode Switch Link -->
+                <div style="text-align: center; margin-top: 15px; font-size: 13px;">
+                    <a href="#" id="authModeToggle" onclick="toggleAuthMode(event)" style="color: var(--primary); text-decoration: none; font-weight: 500; font-family: 'Mukta Malar', sans-serif;">
+                        OTP மூலம் உள்நுழைய / Login with OTP
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN ADMIN DASHBOARD CONTENT -->
+    <div class="admin-container hidden" id="adminDashboard">
+        <!-- Dashboard Header -->
+        <header class="main-header">
+            <div class="logo-area">
+                <div class="logo-emblem">TVK</div>
+                <div class="branding-text">
+                    <h1>Makkal Nalan Admin</h1>
+                    <h2>மக்கள் நலன் நிர்வாக மையம்</h2>
+                    <p class="it-wing-tag"><i class="fas fa-user-shield"></i> Controlled by: @26_tvk_it_wing_</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-secondary" onclick="handleLogout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Analytics Counters -->
+        <section class="analytics-container">
+            <div class="metric-card total">
+                <div class="metric-icon"><i class="fas fa-folder-open"></i></div>
+                <div class="metric-info">
+                    <h4>மொத்த புகார்கள் / Total</h4>
+                    <div class="metric-value" id="countTotal">0</div>
+                </div>
+            </div>
+            <div class="metric-card pending">
+                <div class="metric-icon"><i class="fas fa-clock"></i></div>
+                <div class="metric-info">
+                    <h4>முடிவுறாதவை / Pending</h4>
+                    <div class="metric-value" id="countPending">0</div>
+                </div>
+            </div>
+            <div class="metric-card progress">
+                <div class="metric-icon"><i class="fas fa-spinner fa-spin"></i></div>
+                <div class="metric-info">
+                    <h4>நடவடிக்கையில் / In Progress</h4>
+                    <div class="metric-value" id="countProgress">0</div>
+                </div>
+            </div>
+            <div class="metric-card resolved">
+                <div class="metric-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="metric-info">
+                    <h4>தீர்க்கப்பட்டவை / Resolved</h4>
+                    <div class="metric-value" id="countResolved">0</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter and Export Actions Control Panel -->
+        <section class="control-panel">
+            <div class="filter-row">
+                <!-- Search box -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <div class="input-wrapper">
+                        <i class="fas fa-search input-icon"></i>
+                        <input type="text" id="filterSearch" placeholder="மனு எண் அல்லது பெயர் / Search ID or Name..." oninput="applyFilters()">
+                    </div>
+                </div>
+                
+                <!-- District filter -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <div class="input-wrapper" style="padding-left:0;">
+                        <select id="filterDistrict" onchange="applyFilters()" style="padding-left:15px;">
+                            <option value="">அனைத்து மாவட்டங்கள் / All Districts</option>
+                            <!-- Will be populated dynamically in admin.js -->
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Status filter -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <div class="input-wrapper" style="padding-left:0;">
+                        <select id="filterStatus" onchange="applyFilters()" style="padding-left:15px;">
+                            <option value="">அனைத்து நிலைகள் / All Statuses</option>
+                            <option value="Pending">Pending / முடிவுறாதவை</option>
+                            <option value="In Progress">In Progress / நடவடிக்கையில்</option>
+                            <option value="Resolved">Resolved / தீர்க்கப்பட்டவை</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Export Database Button -->
+                <button class="btn-primary" onclick="downloadExcel()" style="justify-content: center; height: 45px;">
+                    <i class="fas fa-file-excel"></i> Excel கோப்பாக ஏற்றுமதி
+                </button>
+            </div>
+        </section>
+
+        <!-- Complaints Data Table Grid -->
+        <section class="complaints-list-wrapper">
+            <div class="table-responsive">
+                <table class="complaints-table">
+                    <thead>
+                        <tr>
+                            <th>தேதி / Date</th>
+                            <th>மனு எண் / ID</th>
+                            <th>விவரங்கள் / Details</th>
+                            <th>மாவட்டம் / District</th>
+                            <th>துறை / Department</th>
+                            <th>நிலை / Status</th>
+                            <th>செயல்பாடுகள் / Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="complaintsTableBody">
+                        <!-- Dynamic Rows from admin.js -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- DETAILS MODAL -->
+    <div class="modal-overlay hidden" id="detailModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalTitle">புகார் விவரங்கள் / Grievance Details</h3>
+                <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="modalContent">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="modal-footer">
+                <div class="status-action-group" style="display:flex; align-items:center; gap:10px;">
+                    <label for="modalUpdateStatus" style="font-size:12px; font-weight:600; color:var(--text-muted);">நிலை மாற்று / Update Status:</label>
+                    <select id="modalUpdateStatus" style="padding: 6px 12px; background-color: var(--bg-app); border: 1px solid var(--border); border-radius: 6px; color: var(--text-main); font-size:13px;" onchange="updateStatus(this.value)">
+                        <option value="Pending">Pending / முடிவுறாதவை</option>
+                        <option value="In Progress">In Progress / நடவடிக்கையில்</option>
+                        <option value="Resolved">Resolved / தீர்க்கப்பட்டவை</option>
+                    </select>
+                </div>
+                <button class="btn-primary" id="modalDownloadDocx">
+                    <i class="fas fa-file-word"></i> Word கடிதம் பதிவிறக்கு
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST ALERT -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="admin.js"></script>
+</body>
+</html>
