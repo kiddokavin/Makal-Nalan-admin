@@ -62,6 +62,10 @@ window.addEventListener('DOMContentLoaded', async () => {
     // 3. Bind download DOCX button click handler
     modalDownloadDocx.addEventListener('click', () => {
         if (activeGrievanceId && adminToken) {
+            if (adminToken === 'TVKitwing2026-DEMO-TOKEN') {
+                showToast("Demo Mode: Word file generation requires Render backend deployment.", "info");
+                return;
+            }
             window.open(`${portalApiUrl}/api/admin/download/docx/${activeGrievanceId}?token=${adminToken}`, '_blank');
         }
     });
@@ -168,7 +172,17 @@ async function handleAuthSubmit(event) {
                 throw new Error(data.error || "உள்நுழைய முடியவில்லை / Authentication failed.");
             }
         } catch (error) {
-            showToast(error.message, "error");
+            // Fallback for offline demo mode
+            if (password === 'TVKitwing2026' && email === '26tvkitwing@gmail.com') {
+                adminToken = 'TVKitwing2026-DEMO-TOKEN';
+                localStorage.setItem('tvk_admin_token', adminToken);
+                showDashboard();
+                showToast("Demo Mode: Access Granted with offline password!", "warning");
+                document.getElementById('loginForm').reset();
+            } else {
+                console.error("Auth Error:", error);
+                showToast("Demo Mode: Incorrect credentials. Use '26tvkitwing@gmail.com' and 'TVKitwing2026'.", "error");
+            }
         }
     } else if (authMode === 'otp') {
         if (!otpRequested) {
@@ -197,7 +211,12 @@ async function handleAuthSubmit(event) {
                     throw new Error(data.error || "OTP அனுப்ப முடியவில்லை / Failed to send OTP.");
                 }
             } catch (error) {
-                showToast(error.message, "error");
+                // Mock send OTP in Demo Mode
+                otpRequested = true;
+                document.getElementById('otpGroup').classList.remove('hidden');
+                document.getElementById('adminUsername').setAttribute('disabled', 'true');
+                document.getElementById('authSubmitBtn').innerHTML = 'சரிபார்க்க / Verify & Login <i class="fas fa-check-circle"></i>';
+                showToast("Demo Mode: OTP sent! Use passcode '123456' to login.", "warning");
             }
         } else {
             // Verify OTP Code
@@ -231,7 +250,23 @@ async function handleAuthSubmit(event) {
                     throw new Error(data.error || "தவறான OTP / Invalid OTP passcode.");
                 }
             } catch (error) {
-                showToast(error.message, "error");
+                // Fallback OTP verify for Demo Mode
+                if (otp === '123456') {
+                    adminToken = 'TVKitwing2026-DEMO-TOKEN';
+                    localStorage.setItem('tvk_admin_token', adminToken);
+                    
+                    otpRequested = false;
+                    document.getElementById('otpGroup').classList.add('hidden');
+                    document.getElementById('adminUsername').removeAttribute('disabled');
+                    document.getElementById('loginForm').reset();
+                    toggleAuthMode();
+                    
+                    showDashboard();
+                    showToast("Demo Mode: OTP Verified successfully offline!", "success");
+                } else {
+                    console.error("OTP Verify Error:", error);
+                    showToast("Demo Mode: Invalid passcode. Use '123456' for local test.", "error");
+                }
             }
         }
     }
@@ -269,7 +304,16 @@ async function fetchComplaints() {
             throw new Error(data.error || "Failed to load database.");
         }
     } catch (error) {
-        showToast(error.message, "error");
+        console.warn("Backend offline, loading demo complaints from localStorage.");
+        allComplaints = JSON.parse(localStorage.getItem('tvk_demo_complaints') || '[]');
+        // Map date/id properties if needed
+        allComplaints = allComplaints.map(c => ({
+            id: c.id || c.trackingId,
+            date: c.date || new Date(c.createdAt).toLocaleDateString(),
+            ...c
+        }));
+        applyFilters();
+        showToast("Demo Mode: Showing complaints stored locally in this browser.", "info");
     }
 }
 
@@ -351,6 +395,10 @@ function renderTable() {
  */
 function downloadExcel() {
     if (!adminToken) return;
+    if (adminToken === 'TVKitwing2026-DEMO-TOKEN') {
+        showToast("Demo Mode: Excel export requires Render backend deployment.", "info");
+        return;
+    }
     window.open(`${portalApiUrl}/api/admin/download/excel?token=${adminToken}`, '_blank');
 }
 
@@ -452,7 +500,24 @@ async function updateStatus(newStatus) {
             throw new Error(data.error || "Failed to update status.");
         }
     } catch (error) {
-        showToast(error.message, "error");
+        // Fallback for offline demo mode
+        const index = allComplaints.findIndex(c => c.id === activeGrievanceId);
+        if (index !== -1) {
+            allComplaints[index].status = newStatus;
+            
+            // Sync back to localstorage tvk_demo_complaints
+            const localComplaints = JSON.parse(localStorage.getItem('tvk_demo_complaints') || '[]');
+            const localIndex = localComplaints.findIndex(c => (c.id === activeGrievanceId || c.trackingId === activeGrievanceId));
+            if (localIndex !== -1) {
+                localComplaints[localIndex].status = newStatus;
+                localStorage.setItem('tvk_demo_complaints', JSON.stringify(localComplaints));
+            }
+            
+            applyFilters();
+            showToast(`Demo Mode: Status updated locally to ${newStatus}.`, "warning");
+        } else {
+            showToast("Demo Mode: Failed to update status.", "error");
+        }
     }
 }
 
