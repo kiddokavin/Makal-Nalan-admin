@@ -3,7 +3,7 @@ let adminToken = '';
 let allComplaints = [];
 let filteredComplaints = [];
 let activeGrievanceId = null;
-let portalApiUrl = 'http://localhost:3000'; // Fallback backend base URL
+let portalApiUrl = window.location.hostname.includes('github.io') ? 'https://makal-nalan-portal.onrender.com' : 'http://localhost:3000'; // Dynamic base URL
 
 // DOM Elements
 const loginOverlay = document.getElementById('loginOverlay');
@@ -35,16 +35,20 @@ const tamilNaduDistricts = [
 
 // Initialize on DOM load
 window.addEventListener('DOMContentLoaded', async () => {
-    // 1. Fetch API configuration from Admin Local Server
-    try {
-        const configRes = await fetch('/config');
-        const configData = await configRes.json();
-        if (configData.portalApiUrl) {
-            portalApiUrl = configData.portalApiUrl;
-            console.log("Configured Portal API backend:", portalApiUrl);
+    // 1. Fetch API configuration from Admin Local Server (only if not on GitHub Pages)
+    if (!window.location.hostname.includes('github.io')) {
+        try {
+            const configRes = await fetch('/config');
+            const configData = await configRes.json();
+            if (configData.portalApiUrl) {
+                portalApiUrl = configData.portalApiUrl;
+                console.log("Configured Portal API backend:", portalApiUrl);
+            }
+        } catch (err) {
+            console.error("Could not fetch API configuration, using default:", portalApiUrl);
         }
-    } catch (err) {
-        console.error("Could not fetch API configuration, using default:", portalApiUrl);
+    } else {
+        console.log("GitHub Pages detected, using production backend:", portalApiUrl);
     }
 
     // 2. Populate districts filter dropdown
